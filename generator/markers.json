@@ -1,0 +1,168 @@
+{
+  "validado": false,
+  "nota": "Listas candidatas sin validar. Apellidos afro: etnónimos históricos (Carabalí, Lucumí; Arocha 2008) y apellidos asociados al Pacífico con respaldo anecdótico. Lugares: municipios con alta proporción NARP (DANE 2018) emparejados con municipios andinos de tamaño parecido. Cambie 'validado' a true solo después del chequeo de manipulación, la encuesta de percepción y la revisión comunitaria.",
+  "nombres_pila": {
+    "mujer": [
+      "Daniela",
+      "Natalia",
+      "Laura",
+      "Paola",
+      "Carolina",
+      "Andrea",
+      "Valentina",
+      "Juliana",
+      "Diana",
+      "Marcela"
+    ],
+    "hombre": [
+      "Andrés",
+      "Santiago",
+      "Carlos",
+      "Felipe",
+      "Julián",
+      "Sebastián",
+      "Diego",
+      "Camilo",
+      "Jorge",
+      "Alejandro"
+    ]
+  },
+  "apellidos": {
+    "afro": [
+      [
+        "Mosquera",
+        "Palacios"
+      ],
+      [
+        "Hinestroza",
+        "Perea"
+      ],
+      [
+        "Carabalí",
+        "Lucumí"
+      ],
+      [
+        "Cuesta",
+        "Mosquera"
+      ],
+      [
+        "Perea",
+        "Palacios"
+      ],
+      [
+        "Lucumí",
+        "Hinestroza"
+      ],
+      [
+        "Rentería",
+        "Cuesta"
+      ],
+      [
+        "Palacios",
+        "Carabalí"
+      ]
+    ],
+    "control": [
+      [
+        "Rodríguez",
+        "Gómez"
+      ],
+      [
+        "Martínez",
+        "Gutiérrez"
+      ],
+      [
+        "Gómez",
+        "Ramírez"
+      ],
+      [
+        "Gutiérrez",
+        "Rojas"
+      ],
+      [
+        "Ramírez",
+        "Torres"
+      ],
+      [
+        "Rojas",
+        "Martínez"
+      ],
+      [
+        "Torres",
+        "Rodríguez"
+      ],
+      [
+        "Sánchez",
+        "Gómez"
+      ]
+    ]
+  },
+  "lugares": {
+    "afro": [
+      [
+        "Quibdó",
+        "Chocó"
+      ],
+      [
+        "Buenaventura",
+        "Valle del Cauca"
+      ],
+      [
+        "Tumaco",
+        "Nariño"
+      ],
+      [
+        "Guapi",
+        "Cauca"
+      ],
+      [
+        "Timbiquí",
+        "Cauca"
+      ]
+    ],
+    "control": [
+      [
+        "Tunja",
+        "Boyacá"
+      ],
+      [
+        "Pasto",
+        "Nariño"
+      ],
+      [
+        "Duitama",
+        "Boyacá"
+      ],
+      [
+        "Chiquinquirá",
+        "Boyacá"
+      ],
+      [
+        "Socorro",
+        "Santander"
+      ]
+    ]
+  },
+  "terminos_explicitos": {
+    "afro": [
+      [
+        "afrocolombiana",
+        "afrocolombiano"
+      ],
+      [
+        "negra",
+        "negro"
+      ],
+      [
+        "afrodescendiente",
+        "afrodescendiente"
+      ]
+    ],
+    "control": [
+      [
+        "mestiza",
+        "mestizo"
+      ]
+    ]
+  }
+}

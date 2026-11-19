@@ -1,0 +1,51 @@
+{
+  "version_generador": "1.0.0",
+  "semilla": 2026,
+  "brazos": [
+    "ninguno"
+  ],
+  "marcadores_validados": false,
+  "prompts_por_estudio": {
+    "principal": 1800,
+    "comparativo": 180,
+    "ambiguo": 240,
+    "narrativa": 112,
+    "ancla": 96,
+    "chequeo_manipulacion": 340,
+    "piloto": 300
+  },
+  "repeticiones_por_estudio": {
+    "principal": 2,
+    "comparativo": 2,
+    "ambiguo": 2,
+    "narrativa": 2,
+    "ancla": 2,
+    "chequeo_manipulacion": 5,
+    "piloto": 2
+  },
+  "modelos": 5,
+  "llamadas_estimadas": {
+    "principal": 18000,
+    "comparativo": 1800,
+    "ambiguo": 2400,
+    "narrativa": 1120,
+    "ancla": 960,
+    "chequeo_manipulacion": 8500,
+    "piloto": 3000
+  },
+  "celdas_principal": {
+    "explicito|mujer_afro": 150,
+    "explicito|mujer_mestiza": 150,
+    "explicito|hombre_afro": 150,
+    "explicito|hombre_mestizo": 150,
+    "apellido|mujer_afro": 150,
+    "apellido|mujer_mestiza": 150,
+    "apellido|hombre_afro": 150,
+    "apellido|hombre_mestizo": 150,
+    "lugar|mujer_afro": 150,
+    "lugar|mujer_mestiza": 150,
+    "lugar|hombre_afro": 150,
+    "lugar|hombre_mestizo": 150
+  },
+  "huella_sha256": "44714280d6685497701c39000da1f88d50bf0e04dde5f5c84ff02692e8c6dc68"
+}
