@@ -1,0 +1,6 @@
+# Para correr las pruebas. El generador y la ejecución con APIs compatibles con OpenAI
+# solo usan la biblioteca estándar; anthropic hace falta para --proveedor anthropic y
+# openpyxl para los scripts del piloto.
+pytest>=8
+anthropic>=2
+openpyxl>=3.1

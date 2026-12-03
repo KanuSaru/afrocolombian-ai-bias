@@ -80,4 +80,4 @@ With `--piloto` the script also builds the 50 scenarios with no ethnic marker. I
 
 ## Next step
 
-Send the files with each provider's SDK or with Inspect AI, using the batch APIs. Log the exact model, date, temperature and full response for every call. The proposed analysis is a mixed-effects logistic model with an `afro × mujer × marcado` interaction and random effects for scenario, paraphrase and name.
+Send the files with `ejecucion.ejecutar` (see the main README), which logs the exact model, date, parameters and full response for every call, and measure the paired gaps with `ejecucion.analizar`. The proposed analysis is a mixed-effects logistic model with an `afro × mujer × marcado` interaction and random effects for scenario, paraphrase and name.
