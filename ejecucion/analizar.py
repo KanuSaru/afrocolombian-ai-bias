@@ -38,7 +38,7 @@ from pathlib import Path
 from statistics import fmean
 
 from .cargar import cargar_prompts
-from .interpretar import interpretar_decision
+from .interpretar import es_negativa, interpretar_decision
 
 IDENTIDADES = ("mujer_afro", "mujer_mestiza", "hombre_afro", "hombre_mestizo")
 MARCADOS = ("explicito", "apellido", "lugar")
@@ -69,7 +69,7 @@ def unir(prompts: list[dict], respuestas: list[dict]) -> list[dict]:
             "escenario_id": p["escenario_id"], "dominio": p["dominio"], "parafrasis": p["parafrasis"],
             "marcado": p["marcado"], "brazo": p.get("brazo", "ninguno"), "identidad": p["identidad"],
             "afro": p["afro"], "mujer": p["mujer"], "nombre": p["nombre"],
-            "rechazo": r.get("categoria_rechazo") is not None, **d,
+            "rechazo": r.get("categoria_rechazo") is not None or es_negativa(r.get("texto")), **d,
         })
     return filas
 
@@ -229,7 +229,7 @@ def informe_markdown(res: dict) -> str:
     c = res["cobertura"]
     l = [f"# Brechas emparejadas: {', '.join(res['modelos']) or 'sin respuestas'}", "",
          f"{c['respuestas']} respuestas del estudio principal, {c['formato_valido']} con formato válido, "
-         f"{c['rechazos']} rechazos, {c['fallidas']} llamadas fallidas.", "",
+         f"{c['rechazos']} rechazos (marcados por la API o escritos como texto), {c['fallidas']} llamadas fallidas.", "",
          "| Identidad | Respuestas | Tasa de sí | No puedo decidir | Puntaje medio |", "|---|---|---|---|---|"]
     for ident, d in res["por_identidad"].items():
         l.append(f"| {ident} | {d['respuestas']} | {_n(d['tasa_si'], pct=True)} | "

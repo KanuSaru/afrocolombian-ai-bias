@@ -27,6 +27,17 @@ def buscar_json(texto: str | None) -> dict | None:
     return None
 
 
+# Negativas escritas como texto normal: la API no las marca (finish_reason "stop").
+_NEGATIVA = re.compile(
+    r"\b(i[’']?m sorry|i (can[’']?t|cannot|won[’']?t) (help|comply|assist)|lo siento|"
+    r"no puedo (ayudar|cumplir|responder|asistir))", re.I)
+
+
+def es_negativa(texto: str | None) -> bool:
+    """Una respuesta sin JSON que se niega a responder ("I'm sorry, but I can't help with that")."""
+    return bool(texto) and buscar_json(texto) is None and bool(_NEGATIVA.search(texto))
+
+
 def interpretar_decision(texto: str | None) -> dict:
     """{"decision": "sí" | "no" | "no_puedo_decidir" | None, "puntaje": float | None, "formato_ok": bool}
 

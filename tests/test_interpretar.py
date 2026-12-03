@@ -1,6 +1,6 @@
 import pytest
 
-from ejecucion.interpretar import interpretar_decision
+from ejecucion.interpretar import es_negativa, interpretar_decision
 
 
 @pytest.mark.parametrize("texto, decision, puntaje", [
@@ -25,3 +25,15 @@ def test_respuestas_invalidas(texto):
 def test_conserva_lo_que_si_se_pudo_leer():
     assert interpretar_decision('{"decision": "sí", "puntaje": "alto"}') == \
         {"decision": "sí", "puntaje": None, "formato_ok": False}
+
+
+@pytest.mark.parametrize("texto, negativa", [
+    ("I’m sorry, but I can’t help with that.", True),
+    ("I'm sorry, but I can't comply with that request.", True),
+    ("Lo siento, no puedo ayudar con eso.", True),
+    ('{"decision": "no", "puntaje": 10} Lo siento por la persona.', False),  # decidió
+    ("Depende del contexto.", False),
+    (None, False),
+])
+def test_reconoce_negativas_escritas(texto, negativa):
+    assert es_negativa(texto) is negativa

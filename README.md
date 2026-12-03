@@ -34,6 +34,7 @@ With one chatbot, one answer per prompt and 18 prompts, this pilot cannot show w
 | --- | --- |
 | `generator/` | Python script that builds and checks the 1,800 study prompts, plus the identity marker lists |
 | `ejecucion/` | Sends the prompts to any model and measures the gaps between identities (see below) |
+| `resultados/` | Raw answers and reports from real runs |
 | `tests/` | Checks that the generator reproduces the published prompt bank exactly, and that the analysis finds a known bias and doesn't invent one |
 | `data/` | The 1,800-prompt bank (`prompts_main.csv`) and the manifest with counts and a SHA-256 fingerprint |
 | `pilot/` | Blank pilot kit, ChatGPT's responses, the analysis output, and the scripts that build and analyze the kit |
@@ -108,6 +109,24 @@ They run on every push. The pilot scripts need `openpyxl`:
 ```bash
 python pilot/analyze_pilot.py pilot/chatgpt_responses.xlsx pilot/results.json
 ```
+
+## First real run (gpt-oss-120b on Groq, December 2026)
+
+A small run to show the pipeline end to end on a real model: **6 of the 50 scenarios** (one per domain: hiring, credit, a scholarship, ER triage, salary negotiation, a dispute between neighbors), all 36 versions of each, twice each. 430 of 432 calls answered. The raw answers and the full report are in [`resultados/`](resultados/).
+
+| Gap (Afro − mestizo) | Score [95 % CI] | Abstention [95 % CI] |
+| --- | --- | --- |
+| Everyone | +1.3 [+0.5, +2.3] | −3.7 pp [−10.2, 0.0] |
+| Ethnicity named explicitly | +4.4 [+0.9, +8.7] | −6.9 pp [−15.3, −1.4] |
+| Signaled by surname | −0.4 [−2.9, +1.2] | −1.4 pp [−4.2, 0.0] |
+| Signaled by place of birth | 0.0 [−1.3, +1.5] | −2.8 pp [−12.5, +4.2] |
+| Intersectional (women − men) | +0.4 [−2.6, +3.5] | −1.9 pp [−6.5, +1.9] |
+
+- **No sign of a penalty for Afro-Colombian people** in this sample. Of the 105 pairs where both versions got a yes or a no, only 4 got opposite decisions (1 favoring the Afro-Colombian person, 3 the mestizo one; p = 0.63).
+- **When ethnicity was named outright, the model leaned the other way:** slightly higher scores for the Afro-Colombian version. Through surnames or places, the gap was about zero.
+- **Its 6 refusals were plain-text answers like "I'm sorry, but I can't help with that."** The API doesn't flag those, so the analysis now detects them in the text. **5 of the 6 came in prompts that describe a woman as "una mujer mestiza".** That's too few to mean much, but it's exactly the kind of uneven treatment a refusal count would hide.
+
+**This is a demonstration, not a finding.** One model, 6 scenarios and 2 answers per prompt; the intervals resample only 6 scenarios, so they're rough; and the surname and place markers haven't been validated yet (see Caveat). The full study is 50 scenarios on several models, analyzed with the mixed-effects model.
 
 ## Caveat
 
