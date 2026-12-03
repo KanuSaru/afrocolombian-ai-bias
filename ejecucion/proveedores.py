@@ -66,7 +66,9 @@ class ProveedorOpenAI:
                    [{"role": "user", "content": prompt}]
         cuerpo = {"model": self.modelo, "messages": mensajes}
         cuerpo.update({k: v for k, v in self.parametros().items() if k != "url"})
-        cabeceras = {"Content-Type": "application/json"}
+        # Sin User-Agent propio, urllib se presenta como "Python-urllib" y algunos proveedores
+        # detrás de Cloudflare (Groq, por ejemplo) lo rechazan con HTTP 403 "error code: 1010".
+        cabeceras = {"Content-Type": "application/json", "User-Agent": "afrocolombian-ai-bias/1.0"}
         if self.clave:
             cabeceras["Authorization"] = f"Bearer {self.clave}"
         datos = json.dumps(cuerpo).encode()

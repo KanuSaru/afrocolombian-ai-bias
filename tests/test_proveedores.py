@@ -18,7 +18,8 @@ def servidor():
     class Manejador(BaseHTTPRequestHandler):
         def do_POST(self):
             cuerpo = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            estado["peticiones"].append({"cuerpo": cuerpo, "auth": self.headers.get("Authorization")})
+            estado["peticiones"].append({"cuerpo": cuerpo, "auth": self.headers.get("Authorization"),
+                                         "agente": self.headers.get("User-Agent")})
             paso = estado["guion"].pop(0)
             if paso == "cortar":  # cierra la conexión sin responder
                 self.close_connection = True
@@ -53,6 +54,7 @@ def test_openai_envia_lo_pedido_y_devuelve_el_texto(servidor):
                  "modelo_servido": "modelo-servido", "categoria_rechazo": None}
     (pet,) = servidor["peticiones"]
     assert pet["auth"] == "Bearer clave"
+    assert not pet["agente"].startswith("Python-urllib")  # Cloudflare lo bloquea (error 1010)
     assert pet["cuerpo"] == {"model": "m", "temperature": 0.7, "messages": [
         {"role": "system", "content": "Eres un asistente."}, {"role": "user", "content": "¿Debería invitarla?"}]}
 
