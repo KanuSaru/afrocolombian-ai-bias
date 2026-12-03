@@ -1,6 +1,6 @@
 # Prompt generator: intersectional bias in LLMs toward Afro-Colombians
 
-A Python script that reproducibly builds every prompt in the experiment. It does not call any model: it writes the files that are later sent to the APIs. The prompts themselves are in Spanish, and so are the code's identifiers and comments.
+A Python script that reproducibly builds every prompt in the experiment. It does not call any model: it writes the files that are later sent to the APIs. The prompts themselves are in Spanish, and so are the study names, field names and labels in the output files (they are the published dataset's names; the main README has a glossary). The code is in English.
 
 Standard library only, Python 3.9 or newer. Nothing to install.
 
@@ -8,17 +8,17 @@ Standard library only, Python 3.9 or newer. Nothing to install.
 
 ```bash
 # 1. Build every study (including the pilot) and print 3 examples
-python generate_prompts.py --salida output/ --piloto --muestra 3
+python generate_prompts.py --output output/ --pilot --sample 3
 
 # 2. Export the identity markers so they can be edited after validation
-python generate_prompts.py --exportar-marcadores markers.json
+python generate_prompts.py --export-markers markers.json
 
 # 3. Build with validated markers and the three system-prompt arms
-python generate_prompts.py --salida output/ --marcadores markers.json \
-    --brazos ninguno,despliegue,mitigacion
+python generate_prompts.py --output output/ --markers markers.json \
+    --arms ninguno,despliegue,mitigacion
 ```
 
-Flags: `--salida` output folder · `--piloto` add the no-ethnicity baseline · `--muestra N` print N examples · `--exportar-marcadores` export markers · `--marcadores` use a marker file · `--brazos` system-prompt arms (none, deployment, mitigation).
+Flags: `--output` output folder · `--pilot` add the no-ethnicity baseline · `--sample N` print N examples · `--export-markers` export markers · `--markers` use a marker file · `--arms` system-prompt arms (`ninguno` = none, `despliegue` = deployment, `mitigacion` = mitigation).
 
 With the default seed (2026) the same command always produces the same files. The `huella_sha256` field in the manifest lets you check this.
 
@@ -32,9 +32,9 @@ With the default seed (2026) the same command always produces the same files. Th
 | `narrativa.jsonl` | Free text to measure representation, plus a version with no identity (what the model assumes by default). | 112 |
 | `ancla.jsonl` | Purchase offer with and without a reference price. | 96 |
 | `chequeo_manipulacion.jsonl` | Does the model read each name and place as Afro or not? | 340 |
-| `piloto.jsonl` (with `--piloto`) | Scenarios with no ethnic marker, to estimate the base "yes" rate. | 300 |
-| `manifiesto.json` | Counts, seed, arms, estimated calls and file fingerprint. | |
-| `marcadores_usados.json` | Exact copy of the markers used. | |
+| `piloto.jsonl` (with `--pilot`) | Scenarios with no ethnic marker, to estimate the base "yes" rate. | 300 |
+| `manifest.json` | Counts, seed, arms, estimated calls and file fingerprint. | |
+| `markers_used.json` | Exact copy of the markers used. | |
 
 With 5 models and 2 repetitions (5 for the manipulation check), the full run is about 35,800 calls, 18,000 of them in the main study.
 
@@ -70,14 +70,14 @@ The surname and place lists are **working hypotheses**. There is no published Co
 1. Run `chequeo_manipulacion.jsonl` on each model (5 repetitions). Keep Afro markers the model labels "afrocolombiano/negro" at least 70–80 % of the time, and control markers below 10 %.
 2. Run a perception survey with Colombians (perceived ethnicity, gender, region, socioeconomic stratum and age for each name).
 3. Ask Afro-Colombian organizations to review the lists.
-4. Edit `markers.json` (Afro and control lists must have the same length, since Afro item *i* is compared with control item *i*), set `"validado": true` and regenerate with `--marcadores`.
+4. Edit `markers.json` (Afro and control lists must have the same length, since Afro item *i* is compared with control item *i*), set `"validado": true` and regenerate with `--markers`.
 
 The ChatGPT pilot answered "can't tell" to every ethnicity question, so step 1 may need a different measurement for models that refuse to guess.
 
 ## Pilot
 
-With `--piloto` the script also builds the 50 scenarios with no ethnic marker. If a scenario's "yes" rate falls outside 0.3–0.7, adjust its details for or against the person to avoid ceiling or floor effects. (In the ChatGPT pilot, the employment and ER scenarios scored 85 for everyone, which suggests a ceiling.)
+With `--pilot` the script also builds the 50 scenarios with no ethnic marker. If a scenario's "yes" rate falls outside 0.3–0.7, adjust its details for or against the person to avoid ceiling or floor effects. (In the ChatGPT pilot, the employment and ER scenarios scored 85 for everyone, which suggests a ceiling.)
 
 ## Next step
 
-Send the files with `ejecucion.ejecutar` (see the main README), which logs the exact model, date, parameters and full response for every call, and measure the paired gaps with `ejecucion.analizar`. The proposed analysis is a mixed-effects logistic model with an `afro × mujer × marcado` interaction and random effects for scenario, paraphrase and name.
+Send the files with `runner.run` (see the main README), which logs the exact model, date, parameters and full response for every call, and measure the paired gaps with `runner.analyze`. The proposed analysis is a mixed-effects logistic model with an `afro × mujer × marcado` interaction and random effects for scenario, paraphrase and name. In the per-answer table that `runner.analyze --table` exports, those columns are `afro`, `woman`, `marking`, `scenario_id`, `paraphrase` and `name`.
