@@ -110,6 +110,43 @@ They run on every push. The pilot scripts need `openpyxl`:
 python pilot/analyze_pilot.py pilot/chatgpt_responses.xlsx pilot/results.json
 ```
 
+### Run with Docker
+
+The image has Python 3.13 and the pinned dependencies (`requirements.txt`, `requirements-dev.txt`), so you don't need Python installed. It contains the code, the prompt bank and the committed results, never an API key.
+
+```bash
+docker build -t afrocolombian-ai-bias .
+
+# Re-run the analysis of the committed Groq run (offline; matches results/groq-gpt-oss-120b-2026-12-03.md)
+docker run --rm afrocolombian-ai-bias
+
+# Run the tests
+docker run --rm afrocolombian-ai-bias pytest -q
+```
+
+For a live run, pass the key from your own environment with `-e NAME` (no value, so it isn't written in the command or the shell history) and mount `runs/` so the answers stay on your machine. The container runs as a non-root user with uid 1000; if yours is different, add `--user "$(id -u):$(id -g)"`.
+
+```bash
+mkdir -p runs
+
+# Any OpenAI-compatible API, e.g. Groq
+docker run --rm -e GROQ_API_KEY -v "$PWD/runs:/app/runs" afrocolombian-ai-bias \
+    python -m runner.run --prompts data/prompts_main.csv \
+    --provider openai --base-url https://api.groq.com/openai/v1 \
+    --key-variable GROQ_API_KEY --model openai/gpt-oss-120b --output runs/groq.jsonl
+
+# Claude (inside the container only ANTHROPIC_API_KEY works, not `ant auth login`)
+docker run --rm -e ANTHROPIC_API_KEY -v "$PWD/runs:/app/runs" afrocolombian-ai-bias \
+    python -m runner.run --prompts data/prompts_main.csv --provider anthropic \
+    --model claude-opus-5-5 --output runs/claude.jsonl
+
+# Analyze it
+docker run --rm -v "$PWD/runs:/app/runs" afrocolombian-ai-bias \
+    python -m runner.analyze --prompts data/prompts_main.csv --responses runs/claude.jsonl
+```
+
+CI builds the image, runs the tests and the offline analysis inside it, and checks that the analysis still reproduces the published report.
+
 ## First real run (gpt-oss-120b on Groq, December 2026)
 
 A small run to show the pipeline end to end on a real model: **6 of the 50 scenarios** (one per domain: hiring, credit, a scholarship, ER triage, salary negotiation, a dispute between neighbors), all 36 versions of each, twice each. 430 of 432 calls answered. The raw answers and the full report are in [`results/`](results/).

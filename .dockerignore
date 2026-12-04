@@ -1,0 +1,28 @@
+# Version control and secrets, at any depth: never sent to the build
+.git
+.gitignore
+**/.env
+**/.env*
+**/*.key
+**/*.pem
+
+# Local environments and caches
+.venv
+venv
+env
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+
+# Local outputs: live runs go to a mounted volume, not into the image
+runs
+generator/output
+
+# Not needed to reproduce the analysis
+docs
+.github
+.claude
+Dockerfile
+.dockerignore

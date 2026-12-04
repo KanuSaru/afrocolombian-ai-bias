@@ -1,0 +1,4 @@
+# Runtime dependencies. The generator, the analysis and runs against OpenAI-compatible APIs
+# (OpenAI, Groq, OpenRouter, Ollama...) use only the standard library; anthropic is needed
+# only for --provider anthropic. Pinned so the Docker image is reproducible.
+anthropic==2.16.0

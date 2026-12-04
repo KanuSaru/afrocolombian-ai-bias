@@ -1,6 +1,6 @@
 # For running the tests. The generator and runs against OpenAI-compatible APIs use only
-# the standard library; anthropic is needed for --provider anthropic and openpyxl for the
-# pilot scripts.
-pytest>=8
-anthropic>=2
-openpyxl>=3.1
+# the standard library; anthropic (in requirements.txt) is needed for --provider anthropic
+# and openpyxl for the pilot scripts.
+-r requirements.txt
+pytest==9.2.0
+openpyxl==3.1.5

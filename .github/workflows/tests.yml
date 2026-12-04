@@ -17,6 +17,29 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
+
+  docker:
+    # Builds the image and checks it offline: no API keys exist here and no model is called.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the image
+        run: docker build -t afrocolombian-ai-bias .
+      - name: Run the tests inside the image
+        run: docker run --rm --network none afrocolombian-ai-bias pytest -q
+      - name: Re-run the committed analysis and compare it with the published report
+        run: |
+          docker run --rm --network none afrocolombian-ai-bias > analysis.md
+          diff -u results/groq-gpt-oss-120b-2026-12-03.md analysis.md
+      - name: Simulated run into a mounted runs/ folder
+        run: |
+          mkdir -p runs && chmod 777 runs
+          docker run --rm --network none -v "$PWD/runs:/app/runs" afrocolombian-ai-bias \
+            python -m runner.run --prompts data/prompts_main.csv --provider simulated \
+              --bias 5 --bias-women 3 --limit 200 --output runs/simulated.jsonl
+          test -s runs/simulated.jsonl
