@@ -3,17 +3,17 @@ from pathlib import Path
 
 import pytest
 
-RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-from ejecucion.cargar import cargar_prompts  # noqa: E402
-
-
-@pytest.fixture(scope="session")
-def raiz():
-    return RAIZ
+from runner.load import load_prompts  # noqa: E402
 
 
 @pytest.fixture(scope="session")
-def principal():
-    return cargar_prompts(RAIZ / "data" / "prompts_main.csv")
+def root():
+    return ROOT
+
+
+@pytest.fixture(scope="session")
+def main_study():
+    return load_prompts(ROOT / "data" / "prompts_main.csv")

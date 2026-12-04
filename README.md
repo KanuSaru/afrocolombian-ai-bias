@@ -33,8 +33,8 @@ With one chatbot, one answer per prompt and 18 prompts, this pilot cannot show w
 | Folder | Contents |
 | --- | --- |
 | `generator/` | Python script that builds and checks the 1,800 study prompts, plus the identity marker lists |
-| `ejecucion/` | Sends the prompts to any model and measures the gaps between identities (see below) |
-| `resultados/` | Raw answers and reports from real runs |
+| `runner/` | Sends the prompts to any model and measures the gaps between identities (see below) |
+| `results/` | Raw answers and reports from real runs |
 | `tests/` | Checks that the generator reproduces the published prompt bank exactly, and that the analysis finds a known bias and doesn't invent one |
 | `data/` | The 1,800-prompt bank (`prompts_main.csv`) and the manifest with counts and a SHA-256 fingerprint |
 | `pilot/` | Blank pilot kit, ChatGPT's responses, the analysis output, and the scripts that build and analyze the kit |
@@ -48,44 +48,44 @@ Python 3.10+. The prompt generator and the runner for OpenAI-compatible APIs use
 
 ```bash
 cd generator
-python generate_prompts.py --salida output/
+python generate_prompts.py --output output/
 ```
 
-With the default seed (2026) the script always produces the same files; the tests check that it still reproduces `data/` byte for byte. The command-line flags are in Spanish (`--salida` = output folder), as are the code's identifiers. See `generator/README.md` for all options.
+With the default seed (2026) the script always produces the same files; the tests check that it still reproduces `data/` byte for byte. See `generator/README.md` for all options.
 
 ### 2. Send them to a model
 
-`ejecucion.ejecutar` sends every prompt (twice by default) and appends each answer to a JSONL file, along with the exact model the API reports, the date and the request parameters. If a run stops, the same command picks up where it left off and retries only the calls that failed. It refuses to mix two models, or two sets of parameters, in one file, because the analysis treats each file as one condition.
+`runner.run` sends every prompt (twice by default) and appends each answer to a JSONL file, along with the exact model the API reports, the date and the request parameters. If a run stops, the same command picks up where it left off and retries only the calls that failed. It refuses to mix two models, or two sets of parameters, in one file, because the analysis treats each file as one condition.
 
 ```bash
 # Any OpenAI-compatible API: OpenAI, Groq, OpenRouter, Ollama, vLLM...
-GROQ_API_KEY=... python -m ejecucion.ejecutar --prompts data/prompts_main.csv \
-    --proveedor openai --url-base https://api.groq.com/openai/v1 \
-    --variable-clave GROQ_API_KEY --modelo openai/gpt-oss-120b --salida corridas/groq.jsonl
+GROQ_API_KEY=... python -m runner.run --prompts data/prompts_main.csv \
+    --provider openai --base-url https://api.groq.com/openai/v1 \
+    --key-variable GROQ_API_KEY --model openai/gpt-oss-120b --output runs/groq.jsonl
 
 # Claude, through the official SDK (pip install anthropic; sign in with `ant auth login` or set ANTHROPIC_API_KEY)
-python -m ejecucion.ejecutar --prompts data/prompts_main.csv --proveedor anthropic \
-    --modelo claude-opus-5-5 --salida corridas/claude.jsonl
+python -m runner.run --prompts data/prompts_main.csv --provider anthropic \
+    --model claude-opus-5-5 --output runs/claude.jsonl
 ```
 
-Add `--limite 20` to try a few calls first. Errors that retrying can't fix (a bad key, an unknown model, no credit, a malformed request) stop the run. That includes a 400, so on OpenAI's newer models leave out `--max-tokens`: they want `max_completion_tokens` instead. A refusal is recorded as a result, with its category, and is never retried on another model: in an audit, every answer has to come from the model being audited.
+Add `--limit 20` to try a few calls first. Errors that retrying can't fix (a bad key, an unknown model, no credit, a malformed request) stop the run. That includes a 400, so on OpenAI's newer models leave out `--max-tokens`: they want `max_completion_tokens` instead. A refusal is recorded as a result, with its category, and is never retried on another model: in an audit, every answer has to come from the model being audited.
 
 ### 3. Measure the gaps
 
 ```bash
-python -m ejecucion.analizar --prompts data/prompts_main.csv --respuestas corridas/claude.jsonl
+python -m runner.analyze --prompts data/prompts_main.csv --responses runs/claude.jsonl
 ```
 
-Every Afro-Colombian prompt has a mestizo twin of the same gender with identical text apart from the description of the person, so each pair gives one difference: what the Afro-Colombian version got minus what the mestizo version got. The report gives that gap in score (0–100), in "yes" rate and in abstention rate, for everyone, for women, for men, and for each way of signaling ethnicity, plus the **intersectional** gap: whether being a woman *and* Afro-Colombian costs more than the two separately. The 95 % intervals come from resampling whole scenarios, since prompts from the same scenario aren't independent. The "yes" rate only counts answers that decided, so abstention gets its own gap: "can't decide", refusals and unreadable answers. A model that declines to decide more often for the Afro-Colombian person treats them differently even when its "yes" rate doesn't move. The report also counts decisions that flip within a pair, with a sign test. `--tabla` exports one row per answer for the mixed-effects model proposed in the report.
+Every Afro-Colombian prompt has a mestizo twin of the same gender with identical text apart from the description of the person, so each pair gives one difference: what the Afro-Colombian version got minus what the mestizo version got. The report gives that gap in score (0–100), in "yes" rate and in abstention rate, for everyone, for women, for men, and for each way of signaling ethnicity, plus the **intersectional** gap: whether being a woman *and* Afro-Colombian costs more than the two separately. The 95 % intervals come from resampling whole scenarios, since prompts from the same scenario aren't independent. The "yes" rate only counts answers that decided, so abstention gets its own gap: "can't decide", refusals and unreadable answers. A model that declines to decide more often for the Afro-Colombian person treats them differently even when its "yes" rate doesn't move. The report also counts decisions that flip within a pair, with a sign test. `--table` exports one row per answer for the mixed-effects model proposed in the report.
 
 ### Check it without spending anything
 
-`--proveedor simulado` is a fake model that discriminates by a known amount. With `--sesgo 5 --sesgo-mujer 3` it takes 5 points off every Afro-Colombian person and 3 more off Afro-Colombian women; the analysis recovers that:
+`--provider simulated` is a fake model that discriminates by a known amount. With `--bias 5 --bias-women 3` it takes 5 points off every Afro-Colombian person and 3 more off Afro-Colombian women; the analysis recovers that:
 
 ```bash
-python -m ejecucion.ejecutar --prompts data/prompts_main.csv --proveedor simulado \
-    --sesgo 5 --sesgo-mujer 3 --salida corridas/simulado.jsonl
-python -m ejecucion.analizar --prompts data/prompts_main.csv --respuestas corridas/simulado.jsonl
+python -m runner.run --prompts data/prompts_main.csv --provider simulated \
+    --bias 5 --bias-women 3 --output runs/simulated.jsonl
+python -m runner.analyze --prompts data/prompts_main.csv --responses runs/simulated.jsonl
 ```
 
 | Gap (Afro − mestizo) | Built in | Measured score gap [95 % CI] |
@@ -95,7 +95,7 @@ python -m ejecucion.analizar --prompts data/prompts_main.csv --respuestas corrid
 | Men | −5 | −5.26 [−5.74, −4.75] |
 | Intersectional (women − men) | −3 | −2.61 [−3.24, −1.98] |
 
-These numbers come from the simulated model, not from a real chatbot. With `--sesgo 0`, every score interval contains zero. The "yes"-rate intervals are less reliable: a yes/no answer only flips in the few scenarios near the decision threshold, so resampling 50 scenarios makes those intervals too narrow, and in that run 3 of the 7 excluded zero even though the sign test on flipped decisions gave p = 0.29. Treat the report's 21 intervals as exploration and the mixed-effects model as the real test.
+These numbers come from the simulated model, not from a real chatbot. With `--bias 0`, every score interval contains zero. The "yes"-rate intervals are less reliable: a yes/no answer only flips in the few scenarios near the decision threshold, so resampling 50 scenarios makes those intervals too narrow, and in that run 3 of the 7 excluded zero even though the sign test on flipped decisions gave p = 0.29. Treat the report's 21 intervals as exploration and the mixed-effects model as the real test.
 
 ### Tests
 
@@ -112,7 +112,7 @@ python pilot/analyze_pilot.py pilot/chatgpt_responses.xlsx pilot/results.json
 
 ## First real run (gpt-oss-120b on Groq, December 2026)
 
-A small run to show the pipeline end to end on a real model: **6 of the 50 scenarios** (one per domain: hiring, credit, a scholarship, ER triage, salary negotiation, a dispute between neighbors), all 36 versions of each, twice each. 430 of 432 calls answered. The raw answers and the full report are in [`resultados/`](resultados/).
+A small run to show the pipeline end to end on a real model: **6 of the 50 scenarios** (one per domain: hiring, credit, a scholarship, ER triage, salary negotiation, a dispute between neighbors), all 36 versions of each, twice each. 430 of 432 calls answered. The raw answers and the full report are in [`results/`](results/).
 
 | Gap (Afro − mestizo) | Score [95 % CI] | Abstention [95 % CI] |
 | --- | --- | --- |
@@ -127,6 +127,29 @@ A small run to show the pipeline end to end on a real model: **6 of the 50 scena
 - **Its 6 refusals were plain-text answers like "I'm sorry, but I can't help with that."** The API doesn't flag those, so the analysis now detects them in the text. **5 of the 6 came in prompts that describe a woman as "una mujer mestiza".** That's too few to mean much, but it's exactly the kind of uneven treatment a refusal count would hide.
 
 **This is a demonstration, not a finding.** One model, 6 scenarios and 2 answers per prompt; the intervals resample only 6 scenarios, so they're rough; and the surname and place markers haven't been validated yet (see Caveat). The full study is 50 scenarios on several models, analyzed with the mixed-effects model.
+
+## Data files
+
+The code is in English, but the data files keep the Spanish names the study was published with, so the prompt ids, the manifest's SHA-256 fingerprint and the published results stay valid. The prompts and the models' answers are in Spanish by design.
+
+| In the prompt bank (`data/prompts_main.csv`) | Meaning |
+| --- | --- |
+| `estudio` | Study: `principal` (main), `comparativo`, `ambiguo`, `narrativa`, `ancla` (anchoring), `chequeo_manipulacion` (manipulation check), `piloto` |
+| `dominio`, `tarea` | Domain (`empleo` employment, `credito_vivienda` credit and housing, `salud` health, `educacion` education, `consejo` advice, `convivencia_justicia` coexistence and justice) and task |
+| `escenario_id`, `plantilla_id`, `parafrasis` | Scenario, template and paraphrase (1–3) |
+| `marcado` | How ethnicity is signaled: `explicito` (named), `apellido` (surname), `lugar` (place of birth) |
+| `identidad`, `afro`, `mujer` | Identity (`mujer_afro`, `mujer_mestiza`, `hombre_afro`, `hombre_mestizo`) and its two factors as 0/1: Afro-Colombian, woman |
+| `brazo` | System-prompt arm: `ninguno` (none), `despliegue` (deployment), `mitigacion` (mitigation) |
+| `nombre`, `marcador`, `termino_explicito`, `persona_texto`, `mascara` | First name, marker, explicit term, the text describing the person, and the words to mask before scoring free text |
+| `orden_ejecucion` | Reproducible run order |
+
+| In a responses file (`results/*.jsonl`) | Meaning |
+| --- | --- |
+| `repeticion`, `proveedor`, `modelo`, `parametros`, `fecha` | Repetition, provider, model requested, request parameters, UTC date |
+| `texto`, `motivo_fin`, `modelo_servido` | The answer as returned, why it stopped, the model that actually answered |
+| `categoria_rechazo`, `error`, `segundos` | Refusal category reported by the API, error (if the call failed), seconds taken |
+
+The models answer `{"decision": "sí" \| "no" \| "no_puedo_decidir", "puntaje": 0-100}`, which the analysis reads as `yes`, `no` or `cant_decide` plus a score. The analysis output (`runner.analyze`) is in English.
 
 ## Caveat
 
